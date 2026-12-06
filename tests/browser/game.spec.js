@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 async function launch(page) {
-  await page.goto('/?qa=1');
+  await page.goto('/mirror-signal.html?qa=1');
   await page.getByRole('button', { name: 'BEGIN YOUR JOURNEY', exact: true }).click();
   await page.waitForFunction(
     () => window.__mirror?.scene?.player && window.__mirror.scene.time.now > 150,
@@ -11,7 +11,7 @@ async function launch(page) {
 test('fresh title, genuine autograph, credits, settings and desktop pixels', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/?qa=1');
+  await page.goto('/mirror-signal.html?qa=1');
   await expect(page.getByRole('heading', { name: 'HOSHI SATO.' })).toBeVisible();
   const colors = await page.evaluate(() => {
     const canvas = document.querySelector('#title-art');
@@ -207,7 +207,7 @@ test('phone title and touch controls stay usable in portrait and landscape', asy
     isMobile: true,
   });
   const page = await context.newPage();
-  await page.goto('http://127.0.0.1:5173/?qa=1');
+  await page.goto('http://127.0.0.1:5173/mirror-signal.html?qa=1');
   await expect(page.locator('.autograph-link')).toBeInViewport();
   await expect(
     page.getByRole('button', { name: 'BEGIN YOUR JOURNEY', exact: true }),

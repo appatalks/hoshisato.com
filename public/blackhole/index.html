@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>VOXEL SINGULARITY — An Interactive Black Hole Laboratory</title>
+<style>
+  :root {
+    --cyan: #35e0e8;
+    --cyan-dim: rgba(53, 224, 232, 0.35);
+    --amber: #ffb347;
+    --panel-bg: rgba(8, 14, 20, 0.82);
+    --panel-border: rgba(53, 224, 232, 0.25);
+    --text: #cfe8ea;
+    --text-dim: #6d8f93;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--text); }
+  #app-canvas { position: fixed; inset: 0; display: block; }
+
+  /* ---------- Title ---------- */
+  #title {
+    position: fixed; top: 14px; left: 18px; z-index: 20; pointer-events: none;
+    text-shadow: 0 0 12px rgba(53,224,232,.6);
+  }
+  #title h1 {
+    font-size: 20px; letter-spacing: 6px; font-weight: 700; color: #eafcff;
+    font-family: "Courier New", monospace;
+  }
+  #title h1 span { color: var(--amber); }
+  #title p { font-size: 11px; letter-spacing: 2px; color: var(--cyan); margin-top: 2px; opacity: .85; }
+
+  /* ---------- HUD ---------- */
+  #hud {
+    position: fixed; top: 74px; left: 18px; z-index: 20; pointer-events: none;
+    background: var(--panel-bg); border: 1px solid var(--panel-border);
+    border-left: 3px solid var(--cyan); border-radius: 4px;
+    padding: 10px 14px; min-width: 240px;
+    font-family: "Courier New", monospace; font-size: 11.5px; line-height: 1.7;
+    backdrop-filter: blur(6px);
+  }
+  #hud .hud-title { color: var(--amber); letter-spacing: 2px; font-size: 10px; margin-bottom: 4px; }
+  #hud .row { display: flex; justify-content: space-between; gap: 18px; }
+  #hud .row .k { color: var(--text-dim); }
+  #hud .row .v { color: var(--cyan); }
+  #hud .sel { margin-top: 5px; padding-top: 5px; border-top: 1px dashed rgba(53,224,232,.25); }
+
+  /* ---------- Control panel ---------- */
+  #panel {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 316px; z-index: 30;
+    background: var(--panel-bg); border-left: 1px solid var(--panel-border);
+    backdrop-filter: blur(8px);
+    display: flex; flex-direction: column;
+    transition: transform .28s ease;
+  }
+  #panel.collapsed { transform: translateX(316px); }
+  #panel-toggle {
+    position: fixed; top: 12px; right: 328px; z-index: 31;
+    background: var(--panel-bg); color: var(--cyan);
+    border: 1px solid var(--panel-border); border-radius: 4px;
+    padding: 6px 10px; cursor: pointer; font-family: "Courier New", monospace;
+    font-size: 12px; letter-spacing: 1px; transition: right .28s ease;
+  }
+  #panel.collapsed ~ #panel-toggle { right: 12px; }
+  #panel-toggle:hover { color: var(--amber); border-color: var(--amber); }
+  #panel-scroll { overflow-y: auto; flex: 1; padding: 14px 16px 30px; scrollbar-width: thin; scrollbar-color: var(--cyan-dim) transparent; }
+  #panel-scroll::-webkit-scrollbar { width: 6px; }
+  #panel-scroll::-webkit-scrollbar-thumb { background: var(--cyan-dim); border-radius: 3px; }
+  .sect { margin-bottom: 16px; }
+  .sect > h2 {
+    font-size: 10.5px; letter-spacing: 2.5px; color: var(--amber);
+    border-bottom: 1px solid rgba(255,179,71,.3); padding-bottom: 4px; margin-bottom: 8px;
+    font-family: "Courier New", monospace;
+  }
+  .ctl { margin-bottom: 9px; }
+  .ctl label { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 3px; }
+  .ctl label .val { color: var(--cyan); font-family: "Courier New", monospace; }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--cyan) var(--fill,50%), rgba(53,224,232,.15) var(--fill,50%));
+    outline: none; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 13px; height: 13px; border-radius: 2px;
+    background: var(--cyan); border: 1px solid #0ff; box-shadow: 0 0 6px rgba(53,224,232,.8);
+    cursor: pointer;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 13px; height: 13px; border-radius: 2px; background: var(--cyan);
+    border: 1px solid #0ff; cursor: pointer;
+  }
+  .tgl { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; font-size: 11.5px; }
+  .switch { position: relative; width: 36px; height: 18px; flex: 0 0 36px; cursor: pointer; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch .track {
+    position: absolute; inset: 0; border-radius: 9px;
+    background: rgba(53,224,232,.12); border: 1px solid var(--cyan-dim); transition: .2s;
+  }
+  .switch .track::after {
+    content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 2px;
+    background: #567; transition: .2s;
+  }
+  .switch input:checked + .track { background: rgba(53,224,232,.3); border-color: var(--cyan); }
+  .switch input:checked + .track::after { left: 20px; background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+  .btn {
+    background: rgba(53,224,232,.08); border: 1px solid var(--cyan-dim); color: var(--text);
+    padding: 6px 9px; border-radius: 3px; cursor: pointer; font-size: 11px;
+    font-family: "Courier New", monospace; letter-spacing: .5px; transition: .15s;
+  }
+  .btn:hover { background: rgba(53,224,232,.22); color: #fff; border-color: var(--cyan); }
+  .btn.amber { border-color: rgba(255,179,71,.45); }
+  .btn.amber:hover { background: rgba(255,179,71,.2); border-color: var(--amber); }
+  .btn.active { background: rgba(53,224,232,.3); border-color: var(--cyan); color: #fff; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .btn-row .btn { flex: 1 1 auto; text-align: center; }
+  select {
+    width: 100%; background: rgba(8,14,20,.9); color: var(--cyan); border: 1px solid var(--cyan-dim);
+    border-radius: 3px; padding: 5px 6px; font-size: 11.5px; font-family: "Courier New", monospace; outline: none;
+  }
+
+  /* ---------- Help bar ---------- */
+  #help {
+    position: fixed; bottom: 10px; left: 18px; z-index: 20; pointer-events: none;
+    font-size: 10.5px; color: var(--text-dim); font-family: "Courier New", monospace;
+    background: rgba(8,14,20,.55); padding: 5px 10px; border-radius: 3px;
+    border: 1px solid rgba(53,224,232,.12);
+  }
+  #help b { color: var(--cyan); font-weight: 600; }
+  #launch-menu-link {
+    position: fixed; bottom: 52px; left: 18px; z-index: 40;
+    padding: 7px 10px; border: 1px solid var(--panel-border); border-radius: 4px;
+    background: var(--panel-bg); color: var(--cyan); text-decoration: none;
+    font: 11px "Courier New", monospace;
+  }
+  #launch-menu-link:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+
+  #notice {
+    position: fixed; inset: 0; z-index: 100; display: none;
+    align-items: center; justify-content: center; background: #000; color: var(--cyan);
+    font-family: "Courier New", monospace; font-size: 15px; text-align: center; padding: 30px;
+  }
+  @media (max-width: 720px) {
+    #panel { width: 86vw; } #panel.collapsed { transform: translateX(86vw); }
+    #panel-toggle { right: calc(86vw + 10px); }
+    #panel.collapsed ~ #panel-toggle { right: 10px; }
+    #hud { font-size: 10px; min-width: 200px; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="app-canvas"></canvas>
+  <a id="launch-menu-link" href="../">Launch menu</a>
+
+  <div id="title">
+    <h1>VOXEL <span>SINGULARITY</span></h1>
+    <p>AN INTERACTIVE BLACK HOLE LABORATORY</p>
+  </div>
+
+  <div id="hud">
+    <div class="hud-title">// TELEMETRY</div>
+    <div id="hud-rows"></div>
+  </div>
+
+  <div id="panel">
+    <div id="panel-scroll"></div>
+  </div>
+  <button id="panel-toggle">☰ CONTROLS</button>
+
+  <div id="help">
+    <b>WASD</b> move &nbsp;·&nbsp; <b>Q/E</b> down/up &nbsp;·&nbsp; <b>SHIFT</b> boost &nbsp;·&nbsp;
+    <b>MOUSE</b> look (click to lock) &nbsp;·&nbsp; <b>WHEEL</b> speed &nbsp;·&nbsp;
+    <b>P</b> pause &nbsp;·&nbsp; <b>ESC</b> release mouse
+  </div>
+
+  <div id="notice"><div id="notice-text"></div></div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

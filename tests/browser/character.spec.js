@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('left-facing artwork follows movement, retains idle direction, and turns before a dash', async ({
   page,
 }) => {
-  await page.goto('/?qa=1');
+  await page.goto('/mirror-signal.html?qa=1');
   await page.locator('[data-action="play"]').click();
   await page.waitForFunction(() => window.__mirror?.scene?.player);
   expect(await page.evaluate(() => window.__mirror.scene.player.sprite.flipX)).toBe(true);

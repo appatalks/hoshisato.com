@@ -1,4 +1,29 @@
-# Hoshi Sato: The Mirror Signal
+# Hoshisato.com
+
+The homepage is a launch directory for browser games, simulations, and other pages:
+
+- **The Mirror Signal**: `mirror-signal.html`, the existing adventure.
+- **Voxel Singularity**: `blackhole/`, an interactive Three.js black hole laboratory.
+- **The Original Frequency**: `archive/original-index.html`, the historical homepage.
+
+The picker loads neither game engine. Destinations open as normal pages in the same tab.
+The adventure's wordmark and the simulation's **Launch menu** link return to the picker.
+Existing adventure progress stays in the same localStorage key on the same domain.
+
+### Adding a destination
+
+Add a record to `src/data/experiences.js` with a unique `id`, `title`, `category`
+(`game`, `simulation`, or `page`), `label`, `description`, `detail`, relative `href`,
+`action`, and `artwork` (`signal`, `singularity`, or `archive`). The menu and category
+filters update automatically. Keep the no-JavaScript links in `index.html` in sync.
+Put standalone static pages in `public/<destination>/`; Vite copies them unchanged
+into `dist/`. For bundled applications, add their HTML entry to `vite.config.js`.
+
+Voxel Singularity's source and documentation live in `public/blackhole/`.
+It requires WebGL2 and downloads pinned Three.js r160 modules from unpkg.com;
+the adventure continues to use bundled dependencies without external asset CDNs.
+
+## Hoshi Sato: The Mirror Signal
 
 A family-friendly browser adventure for **hoshisato.com**, with three playable collections: ten side-scrolling Star Chart journeys, ten top-down planetary Away Missions, and ten momentum-based Shuttle Bay flights. An original, non-commercial fan continuation inspired by Mirror Universe Hoshi Sato, with the Defiant as a shared home.
 
@@ -13,7 +38,8 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Choose **Begin Your Journey**, walk to the star chart aboard the Defiant, and interact to choose a mission. The title's Star Chart is also directly accessible. Continue resumes an unfinished mission's saved checkpoint.
+Open the local URL printed by Vite and launch **The Mirror Signal** from the picker.
+Choose **Begin Your Journey**, walk to the star chart aboard the Defiant, and interact to choose a mission. The title's Star Chart is also directly accessible. Continue resumes an unfinished mission's saved checkpoint.
 
 All ten destinations are available immediately. The star chart explicitly marks **Available**, **In Progress**, and **Completed / Revisit**. Destinations supply the movement and signal equipment they require, so playing out of order cannot leave a mandatory receiver inaccessible. Mission completions still grow the Defiant independently of destination access.
 
@@ -200,7 +226,11 @@ The custom domain remains **hoshisato.com**. The original `CNAME` is unchanged a
 2. Push reviewed changes to `main`. The included Pages workflow installs dependencies, builds the production site, and deploys the `dist/` artifact. Tests remain available locally but do not run in the deployment workflow.
 3. Keep the existing domain/DNS settings. GitHub may require its normal domain verification and HTTPS provisioning.
 
-The root source HTML now uses bundled dependencies, so the old "deploy directly from main / root" configuration must be changed to the build workflow. Alternatively, publish the contents of `dist/` with an existing static deployment pipeline. Relative asset URLs also support repository subpaths. The build contains no administrative PHP scripts or legacy credential/configuration examples.
+The root picker and `mirror-signal.html` are separate Vite entry points; the standalone
+black hole laboratory is copied from `public/blackhole/`. Keep the build workflow
+rather than deploying the repository root directly. Alternatively, publish the contents
+of `dist/` with an existing static deployment pipeline. Relative asset URLs also support
+repository subpaths. The build contains no administrative PHP scripts or legacy credential/configuration examples.
 
 ## Preservation and Attribution
 

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 async function launch(page, collection, level = 0) {
-  await page.goto('/?qa=1');
+  await page.goto('/mirror-signal.html?qa=1');
   await page.locator('[data-action="play"]').click();
   await page.waitForFunction(() => window.__mirror.scene?.isHub && window.__mirror.scene.player);
   await page.evaluate((mode) => window.__mirror.ui.expeditions.list(mode), collection);
@@ -15,7 +15,7 @@ async function launch(page, collection, level = 0) {
 }
 
 test('the two physical Defiant terminals open their own mission catalogs', async ({ page }) => {
-  await page.goto('/?qa=1');
+  await page.goto('/mirror-signal.html?qa=1');
   await page.locator('[data-action="play"]').click();
   await page.waitForFunction(() => window.__mirror.scene?.isHub && window.__mirror.scene.player);
   await page.keyboard.down('d');

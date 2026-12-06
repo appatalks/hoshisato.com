@@ -8,7 +8,7 @@ test('distinct signals, peaceful drone response, hidden tool and workshop persis
   page.on('console', (message) => {
     if (message.type() === 'warning' || message.type() === 'error') errors.push(message.text());
   });
-  await page.goto('/?qa=1');
+  await page.goto('/mirror-signal.html?qa=1');
   await page.locator('[data-action="play"]').click();
   await page.waitForFunction(() => window.__mirror.scene?.player);
   await page.evaluate(() => {
@@ -99,7 +99,7 @@ test('denied browser storage keeps a playable, clearly marked session', async ({
       },
     });
   });
-  await page.goto('/?qa=1');
+  await page.goto('/mirror-signal.html?qa=1');
   await page.getByRole('button', { name: 'Options', exact: true }).click();
   await expect(page.locator('#panel-content')).toContainText('Storage is blocked');
   await page.getByRole('button', { name: 'Close', exact: true }).click();

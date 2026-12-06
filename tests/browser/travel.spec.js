@@ -7,7 +7,7 @@ test('phone travel and lower-chamber framing remain usable after rotation', asyn
     isMobile: true,
   });
   const page = await context.newPage();
-  await page.goto('http://127.0.0.1:5173/?qa=1');
+  await page.goto('http://127.0.0.1:5173/mirror-signal.html?qa=1');
   await page.locator('[data-action="missions"]').click();
   await page.locator('[data-level="2"]').click();
   await expect(page.locator('#skip-travel')).toBeInViewport();
@@ -49,7 +49,7 @@ test('all destinations are available, travel is skippable, and later missions ha
   page.on('console', (message) => {
     if (message.type() === 'warning' || message.type() === 'error') errors.push(message.text());
   });
-  await page.goto('/?qa=1');
+  await page.goto('/mirror-signal.html?qa=1');
   await page.locator('[data-action="missions"]').click();
   await expect(page.locator('[data-level]:enabled')).toHaveCount(10);
   await expect(page.locator('.mission-status').first()).toHaveText('AVAILABLE / NOT COMPLETED');
@@ -79,7 +79,7 @@ test('reduced-motion travel arrives automatically and can also be skipped by key
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/?qa=1');
+  await page.goto('/mirror-signal.html?qa=1');
   await page.locator('[data-action="missions"]').click();
   await page.locator('[data-level="4"]').click();
   await page.waitForFunction(

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 async function destination(page, level) {
-  await page.goto('/?qa=1');
+  await page.goto('/mirror-signal.html?qa=1');
   await page.locator('[data-action="missions"]').click();
   await page.locator(`[data-level="${level}"]`).click();
   await page.locator('#skip-travel').click();

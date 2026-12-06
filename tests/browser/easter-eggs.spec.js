@@ -26,7 +26,7 @@ async function expectEffect(page, location) {
 test('achievements and Linda Instagram are discoverable on the title and pause menus', async ({
   page,
 }) => {
-  await page.goto('/?qa=1');
+  await page.goto('/mirror-signal.html?qa=1');
   await page.getByRole('button', { name: 'Achievements', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Achievements', exact: true })).toBeVisible();
   await expect(page.locator('[data-achievement="konami"]')).toContainText('LOCKED');
@@ -53,7 +53,7 @@ test('the code produces six distinct visual surprises without granting mission p
 }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/?qa=1');
+  await page.goto('/mirror-signal.html?qa=1');
   await enterCode(page);
   await expectEffect(page, 'title');
   await page.screenshot({ path: 'test-results/secret-title.png' });
@@ -123,7 +123,7 @@ test('the code produces six distinct visual surprises without granting mission p
 test('repeat codes stay bounded, invalid input does not unlock, and transitions clear effects', async ({
   page,
 }) => {
-  await page.goto('/?qa=1');
+  await page.goto('/mirror-signal.html?qa=1');
   for (const code of [...KONAMI_CODE.slice(0, 5), 'KeyX', ...KONAMI_CODE.slice(5)])
     await page.keyboard.press(code);
   await expect(page.locator('#easter-egg')).toBeHidden();
@@ -150,7 +150,7 @@ test('repeat codes stay bounded, invalid input does not unlock, and transitions 
 test('settings inputs do not trigger secrets, while paused menus can display earned achievements', async ({
   page,
 }) => {
-  await page.goto('/?qa=1');
+  await page.goto('/mirror-signal.html?qa=1');
   await page.getByRole('button', { name: 'Options', exact: true }).click();
   await page.getByRole('slider', { name: 'Music volume' }).focus();
   await enterCode(page);
@@ -177,7 +177,7 @@ test('Instagram opens only after an explicit menu click in a separate tab', asyn
       body: '<title>Instagram test destination</title>',
     }),
   );
-  await page.goto('/?qa=1');
+  await page.goto('/mirror-signal.html?qa=1');
   const popupPromise = page.waitForEvent('popup');
   await page.locator('.linda-social').click();
   const popup = await popupPromise;
@@ -196,7 +196,7 @@ test('mobile menus fit and reduced-motion Easter eggs remain still', async ({ br
     reducedMotion: 'reduce',
   });
   const page = await context.newPage();
-  await page.goto('http://127.0.0.1:5173/?qa=1');
+  await page.goto('http://127.0.0.1:5173/mirror-signal.html?qa=1');
   for (const viewport of [
     { width: 390, height: 844 },
     { width: 360, height: 640 },
