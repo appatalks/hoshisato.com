@@ -24,6 +24,18 @@ export const EXPERIENCES = [
     artwork: 'singularity',
   },
   {
+    id: 'aetherward',
+    title: 'Aetherward: The Last Signal',
+    category: 'game',
+    label: 'VOXEL TOWER DEFENSE',
+    description:
+      'The Hollow have smelled our light. Hold the beacon across twelve star systems on a voxel battlefield: Starfleet towers, resonance networks and siege heavy enough to crack the ground.',
+    detail: 'Keyboard, mouse & touch',
+    href: './aetherward/',
+    action: 'Launch game',
+    artwork: 'aetherward',
+  },
+  {
     id: 'original-homepage',
     title: 'The Original Frequency',
     category: 'page',

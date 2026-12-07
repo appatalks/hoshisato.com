@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 function serveSimulationIndex(server) {
   server.middlewares.use((request, response, next) => {
     // Vite's SPA fallback does not resolve directory indexes in public/.
-    request.url = request.url?.replace(/^\/blackhole\/(?=\?|$)/, '/blackhole/index.html');
+    request.url = request.url?.replace(/^\/(blackhole|aetherward)\/(?=\?|$)/, '/$1/index.html');
     next();
   });
 }

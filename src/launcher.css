@@ -368,3 +368,40 @@ h3 {
     padding: 10px 12px;
   }
 }
+
+.art-aetherward {
+  background:
+    repeating-linear-gradient(0deg, #9fe8ff14 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(90deg, #9fe8ff14 0 1px, transparent 1px 14px),
+    linear-gradient(145deg, #123047, #0a1220);
+}
+.art-aetherward::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 3px);
+  top: 34px;
+  width: 6px;
+  height: 96px;
+  background: linear-gradient(#ffffff, #9fe8ff 40%, transparent);
+  box-shadow: 0 0 18px #9fe8ff;
+}
+.art-aetherward::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 44px);
+  top: 118px;
+  width: 88px;
+  height: 26px;
+  border: 3px solid #ffd977;
+  border-radius: 50%;
+  box-shadow: 0 0 22px #ffd97760;
+}
+.art-aetherward .art-orbit {
+  width: 240px;
+  height: 54px;
+  border: 10px solid #3f7d4e50;
+  border-radius: 50%;
+  transform: rotate(-14deg);
+  left: calc(50% - 120px);
+  top: 96px;
+}

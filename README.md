@@ -17,7 +17,12 @@ Add a record to `src/data/experiences.js` with a unique `id`, `title`, `category
 `action`, and `artwork` (`signal`, `singularity`, or `archive`). The menu and category
 filters update automatically. Keep the no-JavaScript links in `index.html` in sync.
 Put standalone static pages in `public/<destination>/`; Vite copies them unchanged
-into `dist/`. For bundled applications, add their HTML entry to `vite.config.js`.
+into `dist/`.
+
+**Aetherward: The Last Signal** ships as a pre-built single file at
+`public/aetherward/index.html` (the voxel tower-defense game, zero runtime
+dependencies). To refresh it after changing the game, rebuild `aetherward`
+and copy its `dist/index.html` over this file. For bundled applications, add their HTML entry to `vite.config.js`.
 
 Voxel Singularity's source and documentation live in `public/blackhole/`.
 It requires WebGL2 and downloads pinned Three.js r160 modules from unpkg.com;
