@@ -369,6 +369,35 @@ h3 {
   }
 }
 
+.art-starseed {
+  background:
+    repeating-linear-gradient(0deg, #7ef0d412 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(90deg, #7ef0d412 0 1px, transparent 1px 22px),
+    linear-gradient(145deg, #0e3a2c, #061a22);
+}
+.art-starseed::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 4px);
+  top: 26px;
+  width: 8px;
+  height: 104px;
+  background: linear-gradient(#ffffff, #7ef0d4 45%, transparent);
+  box-shadow: 0 0 20px #7ef0d4;
+}
+.art-starseed::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 52px);
+  top: 122px;
+  width: 104px;
+  height: 22px;
+  background:
+    repeating-linear-gradient(90deg, #57a45b 0 13px, #6a4c30 13px 26px);
+  border-top: 3px solid #beffaa;
+  box-shadow: 0 6px 18px #00000080;
+}
+
 .art-aetherward {
   background:
     repeating-linear-gradient(0deg, #9fe8ff14 0 1px, transparent 1px 14px),

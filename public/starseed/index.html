@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STARSEED — A Starfleet Frontier Outpost</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖖</text></svg>">
+</head>
+<body>
+<div id="app">
+  <!-- ======= TOP BAR ======= -->
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-mark">🖖</span>
+      <span class="brand-name">STARSEED</span>
+      <span class="brand-sub">starfleet frontier outpost</span>
+    </div>
+
+    <div class="clock-box">
+      <div class="clock-date"><span id="clock-stardate">SD 41000.1</span><span class="clock-sep">·</span><span id="clock-year">Year 1</span></div>
+      <div class="clock-time"><span id="clock-time">08:00</span><span class="clock-sep">·</span><span id="clock-season">Spring</span></div>
+    </div>
+
+    <div class="speed-box">
+      <button id="btn-pause" class="icon-btn" title="Pause / Resume (Space)">⏸</button>
+      <button id="btn-speed" class="speed-btn" title="Cycle speed">1×</button>
+      <div class="influence-wrap" title="Command Authority — regenerates over time; spent on bridge actions">
+        <span class="influence-label">✦</span>
+        <div class="influence-bar"><div id="influence-fill"></div></div>
+        <span id="influence-num">50</span>
+      </div>
+    </div>
+
+    <div class="seed-box" title="Sector seed — starmap coordinates for this system">
+      <span class="seed-label">SECTOR</span>
+      <input id="seed-input" spellcheck="false" maxlength="24">
+      <button id="btn-sectors" class="pill-btn accent" title="Sector actions — descend into a zone">▼ Sector Actions</button>
+      <button id="btn-newworld" class="pill-btn" title="Chart a new world from these coordinates">New World</button>
+      <button id="btn-dice" class="icon-btn" title="Random coordinates">🎲</button>
+    </div>
+
+    <div class="top-actions">
+      <span class="officer-chip" title="You are Lt. Cmdr. Hoshi Sato, commanding officer">LT. CDR. H. SATO</span>
+      <button id="btn-save" class="pill-btn ghost" title="Save to browser">Save</button>
+      <button id="btn-load" class="pill-btn ghost" title="Load last save">Load</button>
+      <button id="btn-export" class="icon-btn" title="Download save file">⬇</button>
+      <button id="btn-import" class="icon-btn" title="Import save file">⬆</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+      <button id="btn-settings" class="icon-btn" title="Settings">⚙</button>
+      <button id="btn-help" class="icon-btn" title="Help">?</button>
+    </div>
+  </header>
+
+  <!-- ======= MAIN ======= -->
+  <div id="main">
+    <canvas id="world-canvas"></canvas>
+    <canvas id="minimap" width="224" height="128" title="Minimap — click to jump"></canvas>
+
+    <!-- LEFT PANEL -->
+    <aside id="left-panel" class="panel">
+      <section class="panel-section">
+        <h3 class="section-title">Colony Welfare</h3>
+        <div id="welfare-mission" class="welfare-mission"></div>
+        <div id="welfare-trends" class="welfare-trends"></div>
+        <div id="welfare-needs" class="welfare-needs"></div>
+      </section>
+      <section class="panel-section">
+        <h3 class="section-title">Colony Vitals</h3>
+        <div class="metrics-grid">
+          <div class="metric"><span class="metric-label">Population</span><span class="metric-value" id="m-pop">0</span></div>
+          <div class="metric"><span class="metric-label">Rations</span><span class="metric-value" id="m-food">0</span></div>
+          <div class="metric"><span class="metric-label">Tritanium</span><span class="metric-value" id="m-wood">0</span></div>
+          <div class="metric"><span class="metric-label">Avg morale</span><span class="metric-value" id="m-mood">0</span></div>
+          <div class="metric"><span class="metric-label">Fed. ties</span><span class="metric-value" id="m-faith">0</span></div>
+          <div class="metric"><span class="metric-label">Sick</span><span class="metric-value" id="m-sick">0</span></div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-card">
+            <span class="chart-title">Population</span>
+            <canvas id="chart-pop" width="220" height="46"></canvas>
+          </div>
+          <div class="chart-card">
+            <span class="chart-title">Rations</span>
+            <canvas id="chart-food" width="220" height="46"></canvas>
+          </div>
+          <div class="chart-card">
+            <span class="chart-title">Morale · Fed. ties</span>
+            <canvas id="chart-mood" width="220" height="46"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h3 class="section-title">Colony Protocols</h3>
+        <div class="rule-row"><label class="switch"><input type="checkbox" id="rule-events" checked><span class="slider"></span></label><span>Anomalous events</span></div>
+        <div class="rule-row"><label class="switch"><input type="checkbox" id="rule-growth" checked><span class="slider"></span></label><span>Population growth</span></div>
+        <div class="rule-row"><label class="switch"><input type="checkbox" id="rule-regrow" checked><span class="slider"></span></label><span>Flora regrowth</span></div>
+        <div class="rule-row"><label class="switch"><input type="checkbox" id="rule-autobuild" checked><span class="slider"></span></label><span>Colony expansion</span></div>
+      </section>
+
+      <section class="panel-section">
+        <h3 class="section-title">Authorize a Structure <span class="hint">click to place</span></h3>
+        <div class="build-grid" id="build-grid"></div>
+      </section>
+
+      <section class="panel-section">
+        <h3 class="section-title">Orbital Support</h3>
+        <div class="god-grid">
+          <button class="god-btn" id="god-storm" title="Signal the survey probe — stirs the ionosphere (25 ✦)">🌩️ Ion Storm<span class="cost">25✦</span></button>
+          <button class="god-btn" id="god-fire" title="Drones set a controlled burn (20 ✦)">🔥 Controlled Burn<span class="cost">20✦</span></button>
+          <button class="god-btn" id="god-bounty" title="Drop a supply pod — then click the ground (12 ✦)">📦 Supply Pod<span class="cost">12✦</span></button>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h3 class="section-title">Log an Event</h3>
+        <div class="event-grid" id="event-grid"></div>
+      </section>
+    </aside>
+
+    <!-- RIGHT PANEL -->
+    <aside id="right-panel" class="panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="people">Personnel</button>
+        <button class="tab" data-tab="chronicle">Captain's Log</button>
+        <button id="btn-collapse-right" class="icon-btn collapse-btn" title="Collapse this panel">⟶</button>
+      </div>
+      <div id="tab-people" class="tab-page active">
+        <div class="search-row"><input id="people-search" placeholder="Search personnel…" spellcheck="false"></div>
+        <div id="people-list" class="people-list"></div>
+      </div>
+      <div id="tab-chronicle" class="tab-page">
+        <div id="active-events" class="active-events"></div>
+        <div id="event-log" class="event-log"></div>
+      </div>
+    </aside>
+    <button id="btn-expand-right" class="icon-btn expand-tab hidden" title="Open personnel & log">⟨</button>
+
+    <!-- PERSONNEL DOSSIER + CHAT -->
+    <section id="npc-panel" class="panel hidden">
+      <div class="npc-head">
+        <div class="npc-portrait" id="npc-portrait"></div>
+        <div class="npc-id">
+          <div class="npc-name" id="npc-name">—</div>
+          <div class="npc-meta" id="npc-meta">—</div>
+        </div>
+        <div class="npc-head-actions">
+          <button class="icon-btn" id="btn-center-npc" title="Center camera">◎</button>
+          <button class="icon-btn" id="btn-close-npc" title="Close (Esc)">✕</button>
+        </div>
+      </div>
+
+      <div class="npc-stats">
+        <div class="stat-row"><span>Morale</span><div class="stat-bar"><div id="sb-mood"></div></div><em id="sv-mood">—</em></div>
+        <div class="stat-row"><span>Fed</span><div class="stat-bar"><div id="sb-satiety"></div></div><em id="sv-satiety">—</em></div>
+        <div class="stat-row"><span>Energy</span><div class="stat-bar"><div id="sb-energy"></div></div><em id="sv-energy">—</em></div>
+        <div class="stat-row"><span>Health</span><div class="stat-bar"><div id="sb-health"></div></div><em id="sv-health">—</em></div>
+        <div class="stat-row"><span>Fed. ties</span><div class="stat-bar faith"><div id="sb-faith"></div></div><em id="sv-faith">—</em></div>
+      </div>
+
+      <div class="npc-detail" id="npc-detail"></div>
+
+      <div class="chat-box">
+        <div class="chat-head">
+          <span>Conversation — as Lt. Cmdr. Sato</span>
+          <span class="engine-badge" id="engine-badge">local engine</span>
+        </div>
+        <div class="chat-log" id="chat-log"></div>
+        <div class="chat-input-row">
+          <input id="chat-input" placeholder="Address this colonist, Commander…" maxlength="300" spellcheck="false">
+          <button id="btn-chat-send" class="pill-btn">Send</button>
+        </div>
+        <div class="chat-presets">
+          <button class="chip" data-q="How are you?">How are you?</button>
+          <button class="chip" data-q="What are your duties here?">Duties</button>
+          <button class="chip" data-q="Any unusual readings or events?">Report</button>
+          <button class="chip" data-q="What do you make of the Federation?">The Federation</button>
+          <button class="chip" data-q="Tell me your file.">Personnel file</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STRUCTURE DOSSIER -->
+    <section id="building-panel" class="panel hidden">
+      <div class="bld-head">
+        <span class="bld-icon" id="bld-icon">🛖</span>
+        <div class="npc-id">
+          <div class="npc-name" id="bld-name">—</div>
+          <div class="npc-meta" id="bld-meta">—</div>
+        </div>
+        <div class="npc-head-actions">
+          <button class="icon-btn danger" id="btn-demolish" title="Decommission (refund half tritanium)">✕</button>
+        </div>
+      </div>
+      <div class="npc-detail" id="bld-detail"></div>
+    </section>
+
+    <div id="toasts"></div>
+    <div id="paused-overlay" class="hidden"><span>⏸ PAUSED</span></div>
+  </div>
+
+  <!-- ======= MODALS ======= -->
+  <div id="modal-settings" class="modal hidden">
+    <div class="modal-card">
+      <h2>Settings</h2>
+      <div class="set-row"><label>Sound</label><label class="switch"><input type="checkbox" id="set-sound" checked><span class="slider"></span></label></div>
+      <div class="set-row col">
+        <label>Render quality <span class="hint">(higher = sharper, costlier)</span></label>
+        <select id="set-quality">
+          <option value="auto">Auto</option>
+          <option value="high">High</option>
+          <option value="ultra">Ultra (supersampled)</option>
+        </select>
+      </div>
+      <div class="set-row col">
+        <label>Local LLM dialogue <span class="hint">(optional — OpenAI-compatible endpoint)</span></label>
+        <label class="switch"><input type="checkbox" id="set-llm"><span class="slider"></span></label>
+      </div>
+      <div class="set-row col">
+        <label>Endpoint URL</label>
+        <input id="set-endpoint" placeholder="http://localhost:11434/v1/chat/completions" spellcheck="false">
+      </div>
+      <div class="set-row col">
+        <label>Model name</label>
+        <input id="set-model" placeholder="llama3.2" spellcheck="false">
+      </div>
+      <p class="set-note">When the LLM is unreachable, dialogue automatically falls back to the built-in grounded template engine. Works with Ollama, LM Studio, or any OpenAI-compatible server.</p>
+      <div class="modal-actions"><button class="pill-btn" id="btn-settings-close">Done</button></div>
+    </div>
+  </div>
+
+  <div id="cutscene-overlay" class="hidden">
+    <div class="cutscene-bar top"></div>
+    <div class="cutscene-card">
+      <div class="cutscene-mark">🖖</div>
+      <div class="cutscene-title"></div>
+      <div class="cutscene-lines"></div>
+      <div class="cutscene-hint">click / space to continue &nbsp;·&nbsp; esc to skip</div>
+    </div>
+    <div class="cutscene-bar bottom"></div>
+    <button id="cutscene-skip" class="pill-btn">Skip</button>
+  </div>
+
+  <div id="sector-hud" class="hidden">
+    <div class="sector-objective"></div>
+    <div class="sector-timer"></div>
+    <div class="sector-hpbar"><div class="sector-hp"></div></div>
+    <div class="sector-hint">A/D run · W/↑/space jump · click or J fire · R retreat</div>
+  </div>
+
+  <div id="modal-sectors" class="modal hidden">
+    <div class="modal-card">
+      <h2>Sector Actions — the charter acts</h2>
+      <div class="sector-deadline"></div>
+      <div class="sector-list"></div>
+      <button id="btn-sectors-close" class="pill-btn">Close</button>
+    </div>
+  </div>
+
+  <div id="modal-inspect" class="modal hidden">
+    <div class="modal-card">
+      <h2>Federation Inspection</h2>
+      <div class="inspect-score"></div>
+      <div class="inspect-detail"></div>
+      <button id="btn-inspect-close" class="inspect-close pill-btn">File report</button>
+    </div>
+  </div>
+
+  <div id="credits-overlay" class="hidden">
+    <div class="credits-kind"></div>
+    <div class="credits-body"></div>
+    <div class="credits-roll">
+      <p>STARSEED — a Starfleet frontier outpost</p>
+      <p>in the ActRaiser tradition, fully Star Trek</p>
+      <p>design, direction &amp; engine — the Commander</p>
+      <p>simulation, dialogue &amp; diorama — worldseed</p>
+      <p>production engine — Unreal Engine 5.9 (next act)</p>
+      <p>voice of the colony — its own colonists</p>
+      <p>the god in this story — Lt. Cmdr. Hoshi Sato</p>
+      <p>free &amp; open assets — Poly Haven · Kenney</p>
+      <p>with thanks to every villager you saved</p>
+      <p>— end of first cycle —</p>
+    </div>
+    <button id="btn-credits-skip" class="pill-btn">Return to the outpost</button>
+  </div>
+
+  <div id="modal-help" class="modal hidden">
+    <div class="modal-card">
+      <h2>How to command — STARSEED</h2>
+      <ul class="help-list">
+        <li>You are <b>Lt. Cmdr. Hoshi Sato</b>, commanding officer of a Starfleet frontier colony on an uncharted class-M world. The colonists know you as <b>the Commander</b>.</li>
+        <li><b>Chart new worlds</b> from any sector coordinates — type one in the top bar and press <b>New World</b>. Same coordinates, same planet.</li>
+        <li><b>Control time</b> with pause and speed buttons (or <b>Space</b> and <b>1/2/3</b> keys).</li>
+        <li><b>Drag</b> to pan, <b>scroll</b> to zoom. Click a colonist to open their <b>personnel file</b> and speak with them as Sato.</li>
+        <li><b>Descend into sector actions</b> — the <b>▼ Sector Actions</b> button opens the charter acts. Each act is a <b>destructible voxel stage</b>: <b>A/D</b> runs Sato, <b>W / ↑ / space</b> jumps the gaps and cliffs, <b>click or J</b> fires the phaser (which chips the terrain — tunnel your own path), <b>T</b> fires the transporter beam to your cursor (short cooldown), <b>R</b> retreats. Every act is a timed objective — hold, purge, escort or build — and the outpost feels the outcome.</li>
+        <li><b>Federation inspections</b> arrive on a stardate deadline and score population, morale and faith. Pass to renew the charter; fail twice and it lapses. Clear all six acts — or let the charter lapse — to reach the ending credits.</li>
+        <li><b>Authorize structures</b> — hab modules, hydroponics bays, a subspace beacon — and your engineers will raise them.</li>
+        <li>Spend <b>✦ Command Authority</b> on orbital support: ion storm probes, controlled burns, supply pods. The colonists notice — and talk about it.</li>
+        <li>Watch <b>ration stores, morale, births and disputes</b> unfold. Anomalies shake the colony; every conversation is grounded in real colony state.</li>
+        <li><b>Save/Load</b> persists the whole colony, including every colonist's memories.</li>
+      </ul>
+      <div class="modal-actions"><button class="pill-btn" id="btn-help-close">Take command</button></div>
+    </div>
+  </div>
+
+  <div id="boot-overlay">
+    <div class="boot-card">
+      <div class="boot-mark">🖖</div>
+      <h1>STARSEED</h1>
+      <p class="boot-sub">A Starfleet frontier outpost</p>
+      <p id="boot-msg">Charting an uncharted world…</p>
+      <button id="btn-boot" class="pill-btn large hidden">Take command</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
