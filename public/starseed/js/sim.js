@@ -1,5 +1,5 @@
 // Simulation core: time, NPC needs, task AI (plans + pathing), economy,
-// life events, world events, fire, and player god-actions.
+// life events, world events, fire, and player command actions.
 import { RNG } from './rng.js';
 import { findPath } from './pathfind.js';
 import { createNPC, clamp, addMemory, hasTrait, npcAge } from './npc.js';
@@ -1091,7 +1091,7 @@ export class Simulation {
     return names;
   }
 
-  // ---------------- player god actions ----------------
+  // ---------------- player command actions ----------------
   playerBuild(type, x, y) {
     const w = this.world;
     if (!BUILD_COSTS[type]) return { ok: false, msg: 'Unknown structure.' };

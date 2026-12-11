@@ -39,9 +39,9 @@ export const EXPERIENCES = [
     id: 'starseed',
     title: 'STARSEED',
     category: 'game',
-    label: 'FRONTIER COLONY GOD-GAME',
+    label: 'FRONTIER COLONY COMMAND',
     description:
-      'Lt. Cmdr. Hoshi Sato is the colony’s god. Run the outpost, answer the welfare cries of your people, then descend into destructible voxel acts as her avatar — transporter beams, phaser fire and ActRaiser-style inspections included.',
+      'Lt. Cmdr. Hoshi Sato commands the away missions. Run the outpost and answer the welfare cries of your people, then lead the landing parties yourself across destructible voxel ground — transporter beams, phaser fire and inspections included.',
     detail: 'Keyboard, mouse & touch',
     href: './starseed/',
     action: 'Launch game',

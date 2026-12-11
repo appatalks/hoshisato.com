@@ -10,7 +10,7 @@ The picker loads neither game engine. Destinations open as normal pages in the s
 The adventure's wordmark and the simulation's **Launch menu** link return to the picker.
 Existing adventure progress stays in the same localStorage key on the same domain.
 
-- **STARSEED**: `starseed/`, the frontier colony god-game. Refresh the
+- **STARSEED**: `starseed/`, the frontier colony command game. Refresh the
   shipped copy with `scripts/publish-starseed.sh` after changing the
   `worldseed` source checkout.
 

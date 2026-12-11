@@ -207,7 +207,7 @@ export class UI {
     this.el['god-bounty'].classList.toggle('active', this.game.bountyMode);
   }
 
-  // ---------- god actions ----------
+  // ---------- command actions ----------
   _bindGodButtons() {
     const g = this.game;
     this.el['god-storm'].addEventListener('click', () => {
